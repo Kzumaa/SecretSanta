@@ -24,20 +24,17 @@ export default async function RevealPage({
   if (!assignment) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <div className="rounded-3xl bg-ivory-50 text-pine-900 p-8 shadow-2xl border border-ivory-200">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-cranberry-100 text-cranberry-600">
-            <Gift className="h-7 w-7" />
+        <div className="rounded-lg bg-ivory-50 text-pine-900 p-8 shadow-xl border border-ivory-200">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-cranberry-100 text-cranberry-600">
+            <Gift className="h-6 w-6" />
           </div>
-          <h1 className="font-display text-2xl font-semibold">
-            This reveal link is no longer valid
-          </h1>
+          <h1 className="font-display text-2xl font-semibold">Link invalid</h1>
           <p className="mt-2 text-sm text-pine-900/65">
-            It may have a typo or been replaced because you requested a newer email. Check
-            your latest Secret Santa email or ask the organizer to resend your link.
+            This link is invalid or was replaced by a newer email.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex items-center justify-center rounded-xl bg-pine-800 px-5 py-2.5 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition"
+            className="mt-6 inline-flex items-center justify-center rounded-md bg-pine-800 px-5 py-2.5 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition"
           >
             Back to Home
           </Link>
@@ -61,10 +58,10 @@ export default async function RevealPage({
   if (!room || !giver || !receiver) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <div className="rounded-3xl bg-ivory-50 text-pine-900 p-8 shadow-2xl">
+        <div className="rounded-lg bg-ivory-50 text-pine-900 p-8 shadow-xl border border-ivory-200">
           <h1 className="font-display text-2xl font-semibold">Match unavailable</h1>
           <p className="mt-2 text-sm text-pine-900/65">
-            Please reach out to your Secret Santa organizer.
+            Ask the organizer for help.
           </p>
         </div>
       </div>

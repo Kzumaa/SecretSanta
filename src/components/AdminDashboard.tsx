@@ -10,7 +10,6 @@ import {
   Mail,
   RefreshCw,
   Send,
-  ShieldCheck,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -104,7 +103,7 @@ export function AdminDashboard({ token }: { token: string }) {
     try {
       const parsed = new Date(newDrawLocal);
       if (Number.isNaN(parsed.getTime())) {
-        setError('Please pick a valid date and time.');
+        setError('Pick a valid date and time.');
         return;
       }
       const res = await fetch(`/api/admin/${encodeURIComponent(token)}`, {
@@ -117,7 +116,7 @@ export function AdminDashboard({ token }: { token: string }) {
         setError(json.error ?? 'Failed to update deadline.');
         return;
       }
-      setNotice('Draw deadline updated!');
+      setNotice('Draw time updated.');
       setNewDrawLocal(isoToDatetimeLocal(json.room.drawAt));
       fetchDashboard();
     } catch {
@@ -128,7 +127,7 @@ export function AdminDashboard({ token }: { token: string }) {
   }
 
   async function handleRemove(participantId: string, name: string) {
-    if (!window.confirm(`Remove ${name} from this Secret Santa room?`)) return;
+    if (!window.confirm(`Remove ${name}?`)) return;
     setBusyId(participantId);
     setNotice('');
     setError('');
@@ -169,7 +168,7 @@ export function AdminDashboard({ token }: { token: string }) {
         setError(json.error ?? 'Could not resend email.');
         return;
       }
-      setNotice(json.message ?? `Resent reveal link to ${name}.`);
+      setNotice(json.message ?? `Resent to ${name}.`);
       fetchDashboard();
     } catch {
       setError('Network error.');
@@ -196,8 +195,8 @@ export function AdminDashboard({ token }: { token: string }) {
       const failed = json.result?.emailsFailed ?? 0;
       setNotice(
         failed > 0
-          ? `Draw complete! ${sent} email(s) sent, ${failed} failed — use Resend below.`
-          : `Draw complete! All ${sent} Secret Santa reveal email(s) have been sent.`
+          ? `Draw complete. ${sent} sent, ${failed} failed.`
+          : `Draw complete. ${sent} email(s) sent.`
       );
       fetchDashboard();
     } catch {
@@ -210,8 +209,8 @@ export function AdminDashboard({ token }: { token: string }) {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 text-center text-ivory-100/75">
-        <Lock className="h-7 w-7 mx-auto mb-3 text-gold-400 animate-pulse" />
-        <p className="text-sm">Loading spoiler-free organizer dashboard...</p>
+        <Lock className="h-6 w-6 mx-auto mb-2 text-gold-400 animate-pulse" />
+        <p className="text-sm">Loading...</p>
       </div>
     );
   }
@@ -219,14 +218,14 @@ export function AdminDashboard({ token }: { token: string }) {
   if (!data) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <div className="rounded-3xl bg-ivory-50 text-pine-900 p-8 shadow-2xl">
+        <div className="rounded-lg bg-ivory-50 text-pine-900 p-8 shadow-xl border border-ivory-200">
           <h1 className="font-display text-2xl font-semibold">Invalid organizer link</h1>
           <p className="mt-2 text-sm text-pine-900/65">
-            {error || 'Check that you copied the full private organizer URL.'}
+            {error || 'Check the organizer URL.'}
           </p>
           <Link
             href="/"
-            className="mt-5 inline-flex items-center justify-center rounded-xl bg-pine-800 px-5 py-2.5 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition"
+            className="mt-5 inline-flex items-center justify-center rounded-md bg-pine-800 px-5 py-2.5 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition"
           >
             Back to Home
           </Link>
@@ -247,21 +246,19 @@ export function AdminDashboard({ token }: { token: string }) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-400/15 border border-gold-400/35 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gold-400 mb-2">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Organizer Dashboard • Spoiler-Free</span>
-          </div>
+          <span className="inline-block rounded bg-gold-400/15 border border-gold-400/35 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-400 mb-2">
+            Organizer
+          </span>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ivory-50">
             {room.title}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-ivory-100/70">
-            Pairings are never shown here, so you can safely participate in your own
-            exchange.
+            Pairings are hidden.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider ${
+            className={`rounded px-3 py-1 text-xs font-bold uppercase tracking-wider ${
               isDrawn
                 ? 'bg-cranberry-600 text-ivory-50'
                 : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
@@ -272,7 +269,7 @@ export function AdminDashboard({ token }: { token: string }) {
           <button
             type="button"
             onClick={fetchDashboard}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-pine-800 border border-ivory-50/15 px-3 py-1.5 text-xs font-semibold text-ivory-50 hover:bg-pine-700 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-pine-800 border border-ivory-50/15 px-3 py-1.5 text-xs font-semibold text-ivory-50 hover:bg-pine-700 transition cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -282,31 +279,31 @@ export function AdminDashboard({ token }: { token: string }) {
 
       {/* Notices */}
       {error && (
-        <div className="mb-5 rounded-2xl bg-cranberry-100 border border-cranberry-600/30 px-4 py-3 text-sm text-cranberry-700">
+        <div className="mb-5 rounded-md bg-cranberry-100 border border-cranberry-600/30 px-4 py-3 text-sm text-cranberry-700">
           {error}
         </div>
       )}
       {notice && (
-        <div className="mb-5 rounded-2xl bg-pine-100 border border-pine-800/25 px-4 py-3 text-sm font-medium text-pine-900">
+        <div className="mb-5 rounded-md bg-pine-100 border border-pine-800/25 px-4 py-3 text-sm font-medium text-pine-900">
           {notice}
         </div>
       )}
 
       {/* Share Join Link */}
-      <div className="mb-6 rounded-2xl bg-ivory-50 text-pine-900 p-5 shadow-xl border border-ivory-200 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+      <div className="mb-6 rounded-lg bg-ivory-50 text-pine-900 p-4 sm:p-5 shadow-xl border border-ivory-200 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
         <div className="min-w-0">
           <div className="text-xs font-bold uppercase tracking-wider text-pine-800 mb-1">
-            Friend Join Link
+            Invite Link
           </div>
           <div className="truncate font-mono text-xs sm:text-sm text-pine-900/80">
             {room.joinUrl}
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          <CopyButton text={room.joinUrl} label="Copy Join Link" />
+          <CopyButton text={room.joinUrl} label="Copy Link" />
           <Link
             href={`/room/${room.slug}`}
-            className="inline-flex items-center justify-center rounded-xl bg-pine-800 px-3.5 py-2 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition"
+            className="inline-flex items-center justify-center rounded-md bg-pine-800 px-3.5 py-2 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition"
           >
             View Lobby
           </Link>
@@ -315,53 +312,49 @@ export function AdminDashboard({ token }: { token: string }) {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div className="rounded-2xl bg-pine-900/80 border border-ivory-50/15 p-4">
+        <div className="rounded-lg bg-pine-900/80 border border-ivory-50/15 p-4">
           <Users className="h-4 w-4 text-gold-400 mb-1.5" />
           <div className="font-display text-2xl font-semibold text-ivory-50">
             {stats.verifiedCount}
           </div>
-          <div className="text-xs text-ivory-100/65">Verified Friends</div>
+          <div className="text-xs text-ivory-100/65">Verified</div>
         </div>
-        <div className="rounded-2xl bg-pine-900/80 border border-ivory-50/15 p-4">
+        <div className="rounded-lg bg-pine-900/80 border border-ivory-50/15 p-4">
           <AlertTriangle className="h-4 w-4 text-amber-400 mb-1.5" />
           <div className="font-display text-2xl font-semibold text-ivory-50">
             {stats.unverifiedCount}
           </div>
           <div className="text-xs text-ivory-100/65">Pending OTP</div>
         </div>
-        <div className="rounded-2xl bg-pine-900/80 border border-ivory-50/15 p-4">
+        <div className="rounded-lg bg-pine-900/80 border border-ivory-50/15 p-4">
           <Mail className="h-4 w-4 text-gold-400 mb-1.5" />
           <div className="font-display text-2xl font-semibold text-ivory-50">
             {stats.emailsSentCount}
           </div>
           <div className="text-xs text-ivory-100/65">Emails Sent</div>
         </div>
-        <div className="rounded-2xl bg-pine-900/80 border border-ivory-50/15 p-4">
+        <div className="rounded-lg bg-pine-900/80 border border-ivory-50/15 p-4">
           <Eye className="h-4 w-4 text-emerald-400 mb-1.5" />
           <div className="font-display text-2xl font-semibold text-ivory-50">
             {stats.openedCount}/{stats.verifiedCount}
           </div>
-          <div className="text-xs text-ivory-100/65">Matches Unwrapped</div>
+          <div className="text-xs text-ivory-100/65">Opened</div>
         </div>
       </div>
 
       {/* Controls: Pre-draw vs Post-draw */}
       {isDrawn ? (
-        <div className="mb-6 rounded-2xl bg-pine-900/85 border border-gold-400/30 p-5">
+        <div className="mb-6 rounded-lg bg-pine-900/85 border border-gold-400/30 p-5">
           <div className="flex items-center justify-between text-sm mb-2">
-            <span className="font-semibold text-ivory-50">Unwrap progress</span>
+            <span className="font-semibold text-ivory-50">Opened</span>
             <span className="font-bold text-gold-400">{openPercent}%</span>
           </div>
-          <div className="h-3 w-full rounded-full bg-pine-800 overflow-hidden">
+          <div className="h-2.5 w-full rounded bg-pine-800 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-gold-500 to-gold-400 transition-all duration-500"
+              className="h-full rounded bg-gradient-to-r from-gold-500 to-gold-400 transition-all duration-500"
               style={{ width: `${openPercent}%` }}
             />
           </div>
-          <p className="mt-2 text-xs text-ivory-100/65">
-            {stats.openedCount} of {stats.verifiedCount} friends have opened their magic
-            reveal link. Use &ldquo;Resend&rdquo; below if anyone missed the email.
-          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
@@ -373,7 +366,7 @@ export function AdminDashboard({ token }: { token: string }) {
             />
             <form
               onSubmit={handleSaveDeadline}
-              className="rounded-2xl bg-ivory-50 text-pine-900 p-4 border border-ivory-200 flex flex-col sm:flex-row sm:items-end gap-3"
+              className="rounded-lg bg-ivory-50 text-pine-900 p-4 border border-ivory-200 flex flex-col sm:flex-row sm:items-end gap-3"
             >
               <div className="flex-1">
                 <label
@@ -381,67 +374,60 @@ export function AdminDashboard({ token }: { token: string }) {
                   className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pine-800 mb-1"
                 >
                   <CalendarClock className="h-3.5 w-3.5" />
-                  <span>Change Draw Time</span>
+                  <span>Draw Time</span>
                 </label>
                 <input
                   id="deadline"
                   type="datetime-local"
                   value={newDrawLocal}
                   onChange={(e) => setNewDrawLocal(e.target.value)}
-                  className="w-full rounded-xl border border-ivory-200 bg-white px-3 py-2 text-sm text-pine-900 focus:border-pine-800 focus:outline-none"
+                  className="w-full rounded-md border border-ivory-200 bg-white px-3 py-2 text-sm text-pine-900 focus:border-pine-800 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={savingDeadline}
-                className="rounded-xl bg-pine-800 px-4 py-2 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition cursor-pointer disabled:opacity-60"
+                className="rounded-md bg-pine-800 px-4 py-2 text-sm font-semibold text-ivory-50 hover:bg-pine-700 transition cursor-pointer disabled:opacity-60"
               >
                 {savingDeadline ? 'Saving...' : 'Update'}
               </button>
             </form>
           </div>
 
-          <div className="lg:col-span-6 rounded-2xl bg-ivory-50 text-pine-900 p-6 shadow-xl border border-ivory-200 flex flex-col justify-between">
+          <div className="lg:col-span-6 rounded-lg bg-ivory-50 text-pine-900 p-6 shadow-xl border border-ivory-200 flex flex-col justify-between">
             <div>
               <h2 className="font-display text-2xl font-semibold text-pine-900">
-                Ready to draw early?
+                Draw Now
               </h2>
               <p className="mt-2 text-sm text-pine-900/70">
-                Lock the room right now, match all{' '}
-                <strong>{stats.verifiedCount} verified</strong> friend(s) in a single
-                fair cycle, and email everyone their private reveal link.
+                Draw all {stats.verifiedCount} verified friends and email their links.
               </p>
               {stats.unverifiedCount > 0 && (
-                <div className="mt-3 flex items-start gap-2 rounded-xl bg-gold-100 border border-gold-500/40 px-3.5 py-2.5 text-xs text-pine-900">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-gold-500 mt-0.5" />
-                  <span>
-                    <strong>{stats.unverifiedCount} friend(s)</strong> haven&rsquo;t
-                    verified their 6-digit email code yet and will be excluded if you draw
-                    now.
-                  </span>
+                <div className="mt-3 flex items-center gap-2 rounded-md bg-gold-100 border border-gold-500/40 px-3 py-2 text-xs text-pine-900">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-gold-500" />
+                  <span>{stats.unverifiedCount} unverified will be skipped.</span>
                 </div>
               )}
             </div>
 
             {confirmOpen ? (
-              <div className="mt-5 rounded-2xl bg-cranberry-100 border border-cranberry-600/30 p-4">
+              <div className="mt-5 rounded-md bg-cranberry-100 border border-cranberry-600/30 p-4">
                 <p className="text-sm font-semibold text-cranberry-700 mb-3">
-                  Lock &amp; email {stats.verifiedCount} friends now? This cannot be
-                  undone.
+                  Draw {stats.verifiedCount} friends now? This cannot be undone.
                 </p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     disabled={drawBusy}
                     onClick={handleDrawNow}
-                    className="flex-1 rounded-xl bg-cranberry-600 px-4 py-2.5 text-sm font-bold text-ivory-50 hover:bg-cranberry-700 transition cursor-pointer disabled:opacity-60"
+                    className="flex-1 rounded-md bg-cranberry-600 px-4 py-2.5 text-sm font-bold text-ivory-50 hover:bg-cranberry-700 transition cursor-pointer disabled:opacity-60"
                   >
-                    {drawBusy ? 'Drawing...' : 'Yes, Lock & Draw'}
+                    {drawBusy ? 'Drawing...' : 'Draw Now'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmOpen(false)}
-                    className="rounded-xl bg-white border border-ivory-200 px-4 py-2.5 text-sm font-semibold text-pine-900 hover:bg-ivory-100 transition cursor-pointer"
+                    className="rounded-md bg-white border border-ivory-200 px-4 py-2.5 text-sm font-semibold text-pine-900 hover:bg-ivory-100 transition cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -452,13 +438,13 @@ export function AdminDashboard({ token }: { token: string }) {
                 type="button"
                 disabled={stats.verifiedCount < 2 || drawBusy}
                 onClick={() => setConfirmOpen(true)}
-                className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-cranberry-600 px-4 py-3.5 text-sm font-bold text-ivory-50 shadow-lg hover:bg-cranberry-700 transition cursor-pointer disabled:opacity-50"
+                className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-md bg-cranberry-600 px-4 py-3 text-sm font-bold text-ivory-50 hover:bg-cranberry-700 transition cursor-pointer disabled:opacity-50"
               >
                 <Gift className="h-4 w-4" />
                 <span>
                   {stats.verifiedCount < 2
-                    ? `Need at least 2 verified friends (${stats.verifiedCount}/2)`
-                    : 'Lock & Draw Now'}
+                    ? `Need 2 verified (${stats.verifiedCount}/2)`
+                    : 'Draw Now'}
                 </span>
               </button>
             )}
@@ -467,19 +453,16 @@ export function AdminDashboard({ token }: { token: string }) {
       )}
 
       {/* Participants Table */}
-      <div className="rounded-3xl bg-ivory-50 text-pine-900 shadow-xl border border-ivory-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-ivory-200 flex items-center justify-between">
+      <div className="rounded-lg bg-ivory-50 text-pine-900 shadow-xl border border-ivory-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-ivory-200">
           <h2 className="font-display text-xl font-semibold">
             Participants ({participants.length})
           </h2>
-          <span className="text-xs text-pine-900/55">
-            {isDrawn ? 'Status tracker only' : 'Manage duplicates before draw'}
-          </span>
         </div>
 
         {participants.length === 0 ? (
           <div className="p-10 text-center text-sm text-pine-900/60">
-            No one has joined yet. Share your Join Link above to get started!
+            No participants yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -492,7 +475,7 @@ export function AdminDashboard({ token }: { token: string }) {
                   {isDrawn && (
                     <>
                       <th className="px-4 py-3">Email Sent</th>
-                      <th className="px-4 py-3">Unwrapped</th>
+                      <th className="px-4 py-3">Opened</th>
                     </>
                   )}
                   <th className="px-6 py-3 text-right">Action</th>
@@ -509,13 +492,13 @@ export function AdminDashboard({ token }: { token: string }) {
                     </td>
                     <td className="px-4 py-3.5">
                       {p.isVerified ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-pine-100 px-2.5 py-0.5 text-xs font-semibold text-pine-800">
+                        <span className="inline-flex items-center gap-1 rounded bg-pine-100 px-2 py-0.5 text-xs font-semibold text-pine-800">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Verified
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                          Pending OTP
+                        <span className="inline-flex items-center gap-1 rounded bg-gold-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                          Pending
                         </span>
                       )}
                     </td>
@@ -556,7 +539,7 @@ export function AdminDashboard({ token }: { token: string }) {
                           type="button"
                           disabled={busyId === p.id}
                           onClick={() => handleRemove(p.id, p.name)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-cranberry-600/25 px-2.5 py-1.5 text-xs font-semibold text-cranberry-700 hover:bg-cranberry-100 transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-cranberry-600/25 px-2.5 py-1.5 text-xs font-semibold text-cranberry-700 hover:bg-cranberry-100 transition cursor-pointer disabled:opacity-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Remove
@@ -566,13 +549,13 @@ export function AdminDashboard({ token }: { token: string }) {
                           type="button"
                           disabled={busyId === p.id}
                           onClick={() => handleResend(p.id, p.name)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-pine-800/25 px-2.5 py-1.5 text-xs font-semibold text-pine-800 hover:bg-pine-100 transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-pine-800/25 px-2.5 py-1.5 text-xs font-semibold text-pine-800 hover:bg-pine-100 transition cursor-pointer disabled:opacity-50"
                         >
                           <Send className="h-3.5 w-3.5" />
                           {busyId === p.id ? 'Sending...' : 'Resend'}
                         </button>
                       ) : (
-                        <span className="text-xs text-pine-900/40">Excluded</span>
+                        <span className="text-xs text-pine-900/40">Skipped</span>
                       )}
                     </td>
                   </tr>

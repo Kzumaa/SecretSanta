@@ -15,8 +15,8 @@
   --color-gold-400: #e9c46a;
   --color-gold-500: #d99b26;
   --color-gold-100: #fcf3de;
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {

@@ -37,7 +37,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition cursor-pointer ${
+      className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-semibold transition cursor-pointer ${
         copied
           ? 'bg-pine-800 text-ivory-50'
           : 'bg-ivory-100 text-pine-900 hover:bg-ivory-200 border border-ivory-200'

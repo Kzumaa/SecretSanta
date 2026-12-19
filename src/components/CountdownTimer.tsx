@@ -81,16 +81,16 @@ export function CountdownTimer({
   const isDue = remaining !== null && remaining.diff === 0;
 
   return (
-    <div className="rounded-2xl bg-pine-900/95 border border-gold-400/25 p-4 text-ivory-50">
+    <div className="rounded-lg bg-pine-900/95 border border-gold-400/25 p-4 text-ivory-50">
       <div className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-400 mb-3">
         <Clock className="h-3.5 w-3.5" />
-        <span>{isDue ? 'Draw time has arrived!' : 'Automatic draw countdown'}</span>
+        <span>{isDue ? 'Draw time' : 'Draw in'}</span>
       </div>
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
         {segments.map((seg) => (
           <div
             key={seg.label}
-            className="rounded-xl bg-pine-800/80 border border-ivory-50/10 py-2.5 text-center"
+            className="rounded-md bg-pine-800/80 border border-ivory-50/10 py-2.5 text-center"
           >
             <div className="font-display text-2xl sm:text-3xl font-semibold tabular-nums text-ivory-50 leading-none">
               {seg.value}
@@ -103,7 +103,7 @@ export function CountdownTimer({
       </div>
       {localLabel && (
         <p className="mt-3 text-center text-xs text-ivory-100/70">
-          Scheduled for <strong className="text-ivory-50">{localLabel}</strong>
+          <strong className="text-ivory-50">{localLabel}</strong>
           {timezone ? <span className="opacity-70"> ({timezone})</span> : null}
         </p>
       )}
