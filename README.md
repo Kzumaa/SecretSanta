@@ -1,13 +1,13 @@
 # Secret Santa
 
-A cozy, multi-room Secret Santa web app built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **Drizzle ORM**, and **PostgreSQL** (with an embedded zero-config **PGlite** fallback for local testing).
+Multi-room Secret Santa web app built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **Drizzle ORM**, and **PostgreSQL** (with embedded **PGlite** fallback for local testing).
 
 ## Features
-- **Multi-room setup:** Create reusable rooms with a shareable **Join Link** (`/room/[slug]`) and a private, spoiler-free **Organizer Link** (`/admin/[token]`).
-- **Email verification:** 6-digit OTP code on join (10-minute expiry, resend cooldown, max 5 attempts) prevents typos and duplicates.
-- **Hybrid auto-draw:** Countdown timer triggers the draw at midnight **plus** a Vercel Schedules job every 15 minutes **plus** an organizer **"Lock & Draw Now"** button.
+- **Multi-room setup:** Shareable **Invite Link** (`/room/[slug]`) and private, spoiler-free **Organizer Link** (`/admin/[token]`).
+- **Email verification:** 6-digit OTP code on join (10-minute expiry, resend cooldown, max 5 attempts).
+- **Hybrid auto-draw:** Countdown triggers the draw immediately when open at midnight, a built-in background check runs every **5 minutes** on Railway, and the organizer can click **Draw Now** anytime.
 - **Fair single-cycle matching:** Atomic database lock prevents double-draws; cryptographically random Fisher-Yates cycle guarantees no self-draws and no 2-person loops (for 3+ friends).
-- **Spoiler-free email & unwrap animation:** Emails contain a private magic link (never the match name). Tapping the wrapped gift fires confetti and shows their wishlist, budget, and exchange date.
+- **Spoiler-free email & unwrap animation:** Emails contain a private link (never the match name). Tapping the gift fires confetti and shows their wishlist, budget, and exchange date.
 
 ---
 
@@ -20,52 +20,38 @@ npm.cmd run dev
 ```
 
 Open `http://localhost:3000`. With `.env.local` set to `EMAIL_PROVIDER=console` and no `DATABASE_URL`:
-- All 6-digit OTP codes and magic reveal links print directly in your terminal.
+- OTP codes and reveal links print in your terminal.
 - Data persists locally in `.local-pgdata/` (embedded PostgreSQL via PGlite).
 
 ### Useful Commands
 - `npm.cmd test` — Run Vitest unit & integration tests
-- `npm.cmd run typecheck` — TypeScript check (`tsc --noEmit`)
+- `npx.cmd tsc --noEmit` — TypeScript check
 - `npm.cmd run build` — Production build
 
 ---
 
-## Going Live (Railway Postgres + Vercel Hobby + Email)
+## Deploy All-on-Railway Hobby (Recommended)
 
-### 1. Database (Railway Hobby)
-1. In Railway, create a new project and add **PostgreSQL**.
-2. Open the Postgres service → **Variables** → copy `DATABASE_URL`.
-3. Tables are created automatically on the first request (idempotent bootstrap). You can also push the schema manually with `npm.cmd run db:push`.
+Keeping both the Next.js app and PostgreSQL inside the **same Railway project** keeps the database 100% private (no public TCP proxy needed) and runs the built-in 5-minute auto-draw scheduler automatically.
 
-### 2. Email Provider (No Custom Domain Needed)
-
-**Option A — Gmail SMTP (App Password):**
-1. Turn on **2-Step Verification** on your Google account.
-2. Go to Google Account → **Security** → **App passwords** and create one for "Secret Santa".
-3. Set these env vars:
-   ```env
-   EMAIL_PROVIDER=smtp
-   SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=465
-   SMTP_SECURE=true
-   SMTP_USER=you@gmail.com
-   SMTP_PASS=your-16-char-app-password
-   EMAIL_FROM="Secret Santa <you@gmail.com>"
-   ```
-
-**Option B — Brevo Free Tier:**
-1. Sign up at Brevo, verify your sender email address, and create an API key.
-2. Set these env vars:
-   ```env
-   EMAIL_PROVIDER=brevo
-   BREVO_API_KEY=xkeysib-...
-   EMAIL_FROM="Secret Santa <you@gmail.com>"
-   ```
-
-### 3. Deploy to Vercel Hobby
-1. Push this repo to GitHub and import it in Vercel.
-2. Add your environment variables in **Settings → Environment Variables**:
-   - `DATABASE_URL` (from Railway)
-   - `APP_URL` (your deployed URL, e.g. `https://your-app.vercel.app`, no trailing slash)
-   - `EMAIL_PROVIDER`, `EMAIL_FROM`, and either `SMTP_*` or `BREVO_API_KEY`
-3. Deploy! `vercel.json` automatically registers the **Vercel Schedules** job (`auto-draw`) running every 15 minutes on production.
+1. Push this repo to GitHub (`main`).
+2. In your Railway project (`spectacular-art`), keep both services:
+   - **Postgres** (leave **Public Networking OFF** — private network only).
+   - **SecretSanta** (connected to `Kzumaa/SecretSanta@main`; discard any staged delete if present).
+3. On the **SecretSanta** service:
+   - Under **Settings → Networking**, click **Generate Domain** to get your `*.up.railway.app` URL.
+   - Under **Variables**, add:
+     ```env
+     DATABASE_URL=${{Postgres.DATABASE_URL}}
+     APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+     EMAIL_PROVIDER=smtp
+     SMTP_HOST=smtp.gmail.com
+     SMTP_PORT=465
+     SMTP_SECURE=true
+     SMTP_USER=you@gmail.com
+     SMTP_PASS=your-16-char-app-password
+     EMAIL_FROM="Secret Santa <you@gmail.com>"
+     ```
+     *(Or use Brevo: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY=...`, `EMAIL_FROM=...`)*
+   - *(Optional)* `DRAW_CHECK_INTERVAL_SECONDS=300` (defaults to 300s / 5 min).
+4. Click **Deploy**. Tables auto-create on the first request.

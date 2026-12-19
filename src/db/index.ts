@@ -19,9 +19,14 @@ async function initDb(): Promise<DbState> {
   const databaseUrl = process.env.DATABASE_URL?.trim();
 
   if (databaseUrl) {
+    const needsSsl =
+      process.env.DATABASE_SSL === 'true' ||
+      /[?&]sslmode=(require|no-verify)\b/i.test(databaseUrl);
+
     const pool = new Pool({
       connectionString: databaseUrl,
       max: 10,
+      ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
 
     const client = await pool.connect();

@@ -56,6 +56,9 @@ export function getBaseUrl(req?: Request): string {
       // fall through
     }
   }
+  if (process.env.RAILWAY_PUBLIC_DOMAIN?.trim()) {
+    return `https://${process.env.RAILWAY_PUBLIC_DOMAIN.trim().replace(/\/+$/, '')}`;
+  }
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL.replace(/\/+$/, '')}`;
   }

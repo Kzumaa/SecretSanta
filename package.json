@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
-    "@vercel/schedules": "^0.1.0",
     "canvas-confetti": "^1.9.4",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",
