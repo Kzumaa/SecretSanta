@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-pine-950: #0d1d18;
+  --color-pine-900: #122620;
+  --color-pine-800: #1b4332;
+  --color-pine-700: #265943;
+  --color-pine-100: #e5efe9;
+  --color-ivory-50: #fffdf8;
+  --color-ivory-100: #f7f1e6;
+  --color-ivory-200: #ece1ce;
+  --color-cranberry-600: #c83e3b;
+  --color-cranberry-700: #a8302d;
+  --color-cranberry-100: #fbe9e8;
+  --color-gold-400: #e9c46a;
+  --color-gold-500: #d99b26;
+  --color-gold-100: #fcf3de;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: #122620;
+  color: #fffdf8;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(233, 196, 106, 0.14), transparent 60%),
+    radial-gradient(circle at 12% 24%, rgba(200, 62, 59, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(38, 89, 67, 0.5), transparent 45%),
+    linear-gradient(180deg, #0f211c 0%, #142c24 55%, #0d1d18 100%);
+  background-attachment: fixed;
+}
+
+/* Subtle festive snow drift */
+.snow-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: rgba(255, 253, 248, 0.72);
+  box-shadow: 0 0 6px rgba(255, 253, 248, 0.35);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(28px, 104vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Interactive gift box unwrap animations */
+@keyframes giftWiggle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+  40% {
+    transform: rotate(4deg) scale(1.05);
+  }
+  60% {
+    transform: rotate(-3deg) scale(1.04);
+  }
+  80% {
+    transform: rotate(3deg) scale(1.02);
+  }
+}
+
+@keyframes lidPop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(-28px) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-130px) translateX(36px) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes revealCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gift-wiggle {
+  animation: giftWiggle 0.55s ease-in-out infinite;
+}
+
+.gift-hover:hover {
+  animation: giftWiggle 0.65s ease-in-out;
+}
+
+.lid-pop {
+  animation: lidPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reveal-card-in {
+  animation: revealCardIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .gift-wiggle,
+  .gift-hover:hover,
+  .lid-pop,
+  .reveal-card-in {
+    animation: none !important;
+  }
+  .snow-layer {
+    display: none;
+  }
+}
